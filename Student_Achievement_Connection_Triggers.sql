@@ -136,7 +136,7 @@ END;
 /
 
 PROMPT === 10. Prevent approving an incomplete activity ===
-CREATE OR REPLACE TRIGGER TRG_PREVENT_INCOMPLETE_APPROVAL
+CREATE OR REPLACE TRIGGER TRG_NO_INCOMPLETE_APPROVAL
 BEFORE INSERT OR UPDATE ON Activities
 FOR EACH ROW
 BEGIN
@@ -155,3 +155,39 @@ BEGIN
     END IF;
 END;
 /
+
+PROMPT === 11. Prevent approving an incomplete certification ===
+CREATE OR REPLACE TRIGGER TRG_NO_INCOMPLETE_CERT
+BEFORE INSERT OR UPDATE ON Certifications
+FOR EACH ROW
+BEGIN
+    IF UPPER(:NEW.Certificate_Status) = 'APPROVED' AND (:NEW.Student_ID IS NULL
+       OR :NEW.Organization_ID IS NULL OR :NEW.Certificate_Name IS NULL
+       OR :NEW.Certificate_Credential_Code IS NULL OR :NEW.Certificate_Issue_Date IS NULL
+       OR :NEW.Certificate_Equivalent_Hours IS NULL) THEN
+        RAISE_APPLICATION_ERROR(-20005, 'Cannot approve incomplete certification');
+    END IF;
+END;
+/
+
+PROMPT === 12. Prevent approving an incomplete internship ===
+CREATE OR REPLACE TRIGGER TRG_NO_INCOMPLETE_INTERN
+BEFORE INSERT OR UPDATE ON Internships
+FOR EACH ROW
+BEGIN
+    IF UPPER(:NEW.Internship_Status) = 'APPROVED' AND (:NEW.Student_ID IS NULL
+       OR :NEW.Organization_ID IS NULL OR :NEW.Internship_Role_Title IS NULL
+       OR :NEW.Internship_Start_Date IS NULL OR :NEW.Internship_End_Date IS NULL
+       OR :NEW.Internship_Hours IS NULL OR :NEW.Internship_Completion_Ref IS NULL) THEN
+        RAISE_APPLICATION_ERROR(-20006, 'Cannot approve incomplete internship');
+    END IF;
+END;
+/
+
+PROMPT === Extra certifications (simulated data) ===
+INSERT INTO Certifications
+SELECT seq_certificate_id.NEXTVAL, Student_ID, 1, 'Introduction to Databases',
+       'SIM-' || Student_ID, DATE '2026-05-01', NULL, 10, 'Approved'
+FROM Students s
+WHERE NOT EXISTS (SELECT 1 FROM Certifications c WHERE c.Student_ID = s.Student_ID);
+COMMIT;

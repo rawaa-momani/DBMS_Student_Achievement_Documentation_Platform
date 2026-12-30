@@ -240,3 +240,21 @@ MODIFY Student_First_Name NOT NULL;
 
 ALTER TABLE Activities
 MODIFY Activity_Title NOT NULL;
+
+ALTER TABLE Students
+ADD Student_Phone VARCHAR2(20);
+
+ALTER TABLE Activities ADD CONSTRAINT ck_activity_status
+CHECK (UPPER(Activity_Status) IN ('PENDING','APPROVED','REJECTED'));
+
+ALTER TABLE Certifications ADD CONSTRAINT ck_cert_status
+CHECK (UPPER(Certificate_Status) IN ('PENDING','APPROVED','REJECTED'));
+
+ALTER TABLE Internships ADD CONSTRAINT ck_intern_status
+CHECK (UPPER(Internship_Status) IN ('PENDING','APPROVED','REJECTED'));
+
+ALTER TABLE Activity_Types DROP CONSTRAINT ck_Activity_Type_02;
+
+ALTER TABLE Activity_Types ADD CONSTRAINT ck_Activity_Type_02
+CHECK (UPPER(Activity_Type_Name) IN
+('WORKSHOP','TRAINING COURSE','VOLUNTEERING','COMMUNITY PARTICIPATION'));

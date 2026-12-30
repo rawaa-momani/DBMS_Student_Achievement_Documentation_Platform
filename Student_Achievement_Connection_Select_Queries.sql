@@ -130,43 +130,6 @@ WHERE s.Student_Total_Approved_Hours =
       (SELECT MAX(x.Student_Total_Approved_Hours) FROM Students x WHERE x.Department_ID = s.Department_ID)
 ORDER BY s.Department_ID;
 
-PROMPT === VIEW 1: approved achievements only ===
-CREATE OR REPLACE VIEW V_Approved_Achievements AS
-SELECT Student_ID, 'Activity' AS record_type, Organization_ID, Activity_Title AS title,
-       Activity_End_Date AS achievement_date, Activity_Hours AS hours
-FROM Activities
-WHERE UPPER(Activity_Status) = 'APPROVED'
-UNION ALL
-SELECT Student_ID, 'Certification', Organization_ID, Certificate_Name,
-       Certificate_Issue_Date, Certificate_Equivalent_Hours
-FROM Certifications
-WHERE UPPER(Certificate_Status) = 'APPROVED'
-UNION ALL
-SELECT Student_ID, 'Internship', Organization_ID, Internship_Role_Title,
-       Internship_End_Date, Internship_Hours
-FROM Internships
-WHERE UPPER(Internship_Status) = 'APPROVED'
-WITH READ ONLY;
-
-PROMPT === VIEW 2: diploma supplement ===
-CREATE OR REPLACE VIEW V_Diploma_Supplement AS
-SELECT s.Student_ID, s.Student_First_Name || ' ' || s.Student_Last_Name AS full_name,
-       d.Department_Name, v.record_type, v.title, o.Organization_Name, v.achievement_date, v.hours
-FROM V_Approved_Achievements v
-JOIN Students s ON v.Student_ID = s.Student_ID
-JOIN Departments d ON s.Department_ID = d.Department_ID
-JOIN Organizations o ON v.Organization_ID = o.Organization_ID
-WITH READ ONLY;
-
-PROMPT === VIEW 3: approved projects for the CV ===
-CREATE OR REPLACE VIEW V_CV_Projects AS
-SELECT m.Student_ID, p.Project_Title, t.Project_Type_Name, m.Member_Role,
-       p.Project_End_Date, p.Project_Report_Or_Ref
-FROM Project_Members m
-JOIN Projects p ON m.Project_ID = p.Project_ID
-JOIN Project_Types t ON p.Project_Type_ID = t.Project_Type_ID
-WHERE UPPER(p.Project_Status) = 'APPROVED'
-WITH READ ONLY;
 
 PROMPT === Q18: diploma supplement for student 202301 ===
 SELECT record_type, title, Organization_Name, achievement_date, hours
@@ -187,16 +150,3 @@ GROUP BY s.Student_ID, s.Student_Total_Approved_Hours
 HAVING s.Student_Total_Approved_Hours <> NVL(SUM(v.hours), 0)
 ORDER BY s.Student_ID;
 
-PROMPT === SEQUENCES (run the CREATE statements once only) ===
-CREATE SEQUENCE seq_organization_id START WITH 5 INCREMENT BY 1 NOCACHE NOCYCLE;
-CREATE SEQUENCE seq_activity_id START WITH 725 INCREMENT BY 1 NOCACHE NOCYCLE;
-CREATE SEQUENCE seq_certificate_id START WITH 804 INCREMENT BY 1 NOCACHE NOCYCLE;
-CREATE SEQUENCE seq_internship_id START WITH 903 INCREMENT BY 1 NOCACHE NOCYCLE;
-CREATE SEQUENCE seq_approval_log_id START WITH 1004 INCREMENT BY 1 NOCACHE NOCYCLE;
-CREATE SEQUENCE seq_project_id START WITH 504 INCREMENT BY 1 NOCACHE NOCYCLE;
-
-PROMPT === Sequence test (rolled back) ===
-INSERT INTO Organizations (Organization_ID, Organization_Name, Organization_Type)
-VALUES (seq_organization_id.NEXTVAL, 'Test Organization', 'Test');
-SELECT seq_organization_id.CURRVAL AS new_id FROM dual;
-ROLLBACK;

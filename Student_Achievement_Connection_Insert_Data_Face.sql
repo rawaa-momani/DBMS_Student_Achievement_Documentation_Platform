@@ -39,6 +39,11 @@ VALUES (1, 'WORKSHOP');
 INSERT INTO Activity_Types (Activity_Type_ID, Activity_Type_Name)
 VALUES (2, 'TRAINING COURSE');
 
+INSERT INTO Activity_Types
+VALUES (4, 'Volunteering');
+
+INSERT INTO Activity_Types 
+VALUES (5, 'Community Participation');
 --------------------------------------------------
 -- 4. STUDENTS (25 طالباً)
 --------------------------------------------------
@@ -136,7 +141,7 @@ INSERT INTO Supervisors (Supervisor_ID, Supervisor_First_Name, Supervisor_Middle
 VALUES (104, 'Rana', 'Yousef', 'Al-Obeidat', 'r.obeidat@uni.edu.jo', 4);
 
 --------------------------------------------------
--- 6. ACTIVITIES (3 أنشطة)
+-- 6. ACTIVITIES ( أنشطة)
 --------------------------------------------------
 INSERT INTO Activities (Activity_ID, Activity_Type_ID, Student_ID, Organization_ID, Activity_Title, Activity_Description, Activity_Start_Date, Activity_End_Date, Activity_Hours, Activity_Certificate_Ref, Activity_Status)
 VALUES (701, 1, 202301, 1, 'Technical Workshop Coordination', 'Organizing student tech sessions', DATE '2026-07-05', DATE '2026-07-10', 15, 'CERT-ACT-701', 'Approved');
@@ -220,7 +225,6 @@ VALUES (802, 202301, 2, 'HTML Essentials', 'CSCO-HT-2026-02', DATE '2026-11-10',
 
 INSERT INTO Certifications (Certificate_ID, Student_ID, Organization_ID, Certificate_Name, Certificate_Credential_Code, Certificate_Issue_Date, Certificate_Expiry_Date, Certificate_Equivalent_Hours, Certificate_Status)
 VALUES (803, 202308, 2, 'Introduction to Data Science', 'CSCO-DS-2026-03', DATE '2026-08-18', DATE '2029-08-18', 25, 'Approved');
-
 --------------------------------------------------
 -- 8. INTERNSHIPS (تدريبان)
 --------------------------------------------------
@@ -301,5 +305,10 @@ VALUES (503, 202304, 'Data Collector');
 
 INSERT INTO Project_Members (Project_ID, Student_ID, Member_Role)
 VALUES (503, 202305, 'Dashboard Analyst');
+
+
+PROMPT === Add phone numbers (saved) ===
+UPDATE Students
+SET Student_Phone = '0790000' || SUBSTR(TO_CHAR(Student_ID), -3);
 
 COMMIT;
